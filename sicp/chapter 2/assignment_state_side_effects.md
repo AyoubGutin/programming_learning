@@ -114,3 +114,41 @@ Lambda is used for the procedures without arguments, to throw away the argument 
     dispatch))
 
 ```
+
+### Exercise 3.5
+
+```Scheme
+(define (square x)
+  (* x x))
+
+(define (rect-area w h)
+  (* w h))
+
+(define (random-in-range low high)
+  (let ((range (- high low)))
+    (+ low (random (* 1.0 range)))))
+
+(define (monte-carlo trials experiment)
+  (define (iter trials-remaining trials-passed)
+    (cond ((= trials-remaining 0)
+           (/ trials-passed trials))
+          ((experiment)
+           (iter (- trials-remaining 1)
+                 (+ trials-passed 1)))
+          (else
+           (iter (- trials-remaining 1)
+                 trials-passed))))
+  (iter trials 0))
+
+(define (estimate-integral P x1 x2 y1 y2 num-trials)
+  (define (random-point-in-region?)
+    (let ((rand-x (random-in-range x1 x2))
+          (rand-y (random-in-range y1 y2)))
+      (P rand-x rand-y)))
+
+  (* (monte-carlo num-trials random-point-in-region?) (rect-area (- x2 x1) (- y2 y1))))
+
+
+
+(estimate-integral (lambda (x y) (<= (+ (square x) (square y)) 1)) -1.0 1.0 -1.0 1.0 1000000)
+```
